@@ -38,7 +38,7 @@ namespace Police_Station.Views
                     row[0].Value = x.Id;
                     row[1].Value = i + 1;
                     row[2].Value = x.InventoryNum;
-                    row[3].Value = x.AppellantNum;
+                    row[3].Value = x.MotherName;
                     row[4].Value = x.CaseNum;
                     row[5].Value = x.Name;
                     row[6].Value = x.SSN;
@@ -152,7 +152,7 @@ namespace Police_Station.Views
                                                 MessageBoxButtons.OK,
                                                 MessageBoxIcon.Information);
                                 if (Authority.IsAdmin() == false)
-                                    HandleLogs.AddLogs(Authority.User.UserName, 5, Name, Type);
+                                    HandleLogs.AddLogs(Authority.User.Name, 5, Name, Type);
 
                             }
                         }

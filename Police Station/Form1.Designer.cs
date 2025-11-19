@@ -37,34 +37,35 @@
             // 
             this.home1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.home1.Location = new System.Drawing.Point(0, 0);
-            this.home1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.home1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.home1.Name = "home1";
-            this.home1.Size = new System.Drawing.Size(1155, 608);
+            this.home1.Size = new System.Drawing.Size(1540, 748);
             this.home1.TabIndex = 0;
             // 
             // login1
             // 
+            this.login1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(247)))), ((int)(((byte)(250)))));
             this.login1.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("login1.BackgroundImage")));
             this.login1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.login1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.login1.Location = new System.Drawing.Point(0, 0);
-            this.login1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.login1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.login1.Name = "login1";
-            this.login1.Size = new System.Drawing.Size(1155, 608);
+            this.login1.Size = new System.Drawing.Size(1540, 748);
             this.login1.TabIndex = 1;
             this.login1.Load += new System.EventHandler(this.login1_Load);
             // 
             // Form1
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1155, 608);
+            this.ClientSize = new System.Drawing.Size(1540, 748);
             this.Controls.Add(this.login1);
             this.Controls.Add(this.home1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Name = "Form1";
-            this.Text = "مركز شرطة الفتح";
+            this.Text = "مركز شرطة ديروط";
             this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Form1_FormClosing);
             this.ResumeLayout(false);

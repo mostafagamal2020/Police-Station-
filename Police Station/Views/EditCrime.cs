@@ -25,6 +25,9 @@ namespace Police_Station.Views
         public string CrimeAddress { get; set; } = "";
         public string CrimeType { get; set; } = "";
         public string currFile { get; set; }
+
+
+        private string currentSearchType { get; set; }
         public EditCrime()
         {
             InitializeComponent();
@@ -38,7 +41,7 @@ namespace Police_Station.Views
                 return handle;
             }
         }
-        public void LoadData(Cases EditCase)
+        public void LoadData(Cases EditCase , string searchTypeFilter)
         {
             CrimeSSN = EditCase.SSN;
             CrimeName = EditCase.Name;
@@ -50,10 +53,21 @@ namespace Police_Station.Views
             DescisionTxt.Text = EditCase.CaseDescision;
             Type.Text = EditCase.Type;
             SSNText.Text = EditCase.SSN;
-            AppellantNum.Text = EditCase.AppellantNum;
+            MotherName.Text = EditCase.MotherName;
             InventoryNum.Text = EditCase.InventoryNum;
             CaseNum.Text = EditCase.CaseNum;
-            LoadTable(EditCase.SSN, EditCase.Name, "");
+            CaseYear.Text = EditCase.CaseYear;
+            InventoryYear.Text = EditCase.InventoryYear;
+            DateDecision.Text = EditCase.DateDescision;
+            SessionDate.Text = EditCase.SessionDate;
+            PaymentDate.Text = EditCase.PaymentDate;
+            TotalNumber.Text = EditCase.TotalNumber;
+            TotalNumberYear.Text = EditCase.TotalNumberYear;
+            Actions.Text = EditCase.Actions;
+            X13.Text = EditCase.X13;
+            //LoadTable(EditCase.SSN, EditCase.Name, "");
+            this.currentSearchType = searchTypeFilter;
+            LoadTable(EditCase.SSN, EditCase.Name, searchTypeFilter, true);
             try
             {
                 using (var context = new AppDbContext())
@@ -65,7 +79,7 @@ namespace Police_Station.Views
                     }
                 }
                 if (Authority.IsAdmin() == false)
-                    HandleLogs.AddLogs(Authority.User.UserName, 8, EditCase.Name, EditCase.Type);
+                    HandleLogs.AddLogs(Authority.User.Name, 8, EditCase.Name, EditCase.Type);
             }
             catch (SqlException ex)
             {
@@ -77,37 +91,80 @@ namespace Police_Station.Views
             }
 
         }
-        public void LoadTable(string SSN, string Name, string Cat)
+        bool isReloadingSections = false; 
+
+        public async void LoadTable(string SSN, string Name, string Cat, bool reloadSections = false)
         {
             using (var context = new AppDbContext())
             {
-                var list = context.Cases.Where(c => c.IsActive == true && ((!string.IsNullOrEmpty(c.Name) && c.Name == Name) || (!string.IsNullOrEmpty(c.SSN) && c.SSN == SSN))).ToList();
-                var sections = list.Select(c => c.Type).Distinct().ToArray();
-                sectionLists.Items.Clear();
-                sectionLists.Items.AddRange(sections);
-                if (Cat != "") list = list.Where(c => c.Type == Cat).ToList();
+                IQueryable<Cases> query = context.Cases.Where(x => x.IsActive);
+
+                if (!string.IsNullOrEmpty(Name))
+                    query = query.Where(c => c.Name == Name);
+
+                if (!string.IsNullOrEmpty(SSN) && SSN != "0")
+                    query = query.Where(c => c.SSN == SSN);
+
+                var allCasesList = await query.ToListAsync();
+
+                // تحميل الليست فقط لو المطلوب
+                if (reloadSections)
+                {
+                    isReloadingSections = true; // 🔒 قفل التفاعل المؤقت
+                    sectionLists.Items.Clear();
+                    sectionLists.Items.Add("عرض الكل");
+
+                    var sections = allCasesList
+                        .Select(c => c.Type)
+                        .Distinct()
+                        .Where(t => !string.IsNullOrEmpty(t))
+                        .ToArray();
+
+                    sectionLists.Items.AddRange(sections);
+                    sectionLists.SelectedIndex = 0;
+                    isReloadingSections = false; // 🔓 فتح التفاعل
+                }
+
+                // فلترة القضايا حسب النوع
+                List<Cases> filteredCasesList = allCasesList;
+                if (!string.IsNullOrEmpty(Cat) && Cat != "عرض الكل")
+                {
+                    filteredCasesList = filteredCasesList.Where(c => c.Type == Cat).ToList();
+                }
+
+                // عرض القضايا
                 data.Rows.Clear();
+                data.RowCount = filteredCasesList.Count > 0 ? filteredCasesList.Count : 1;
+
                 int i = 0;
-                data.RowCount = list.Count > 0 ? list.Count : 1;
-                foreach (var x in list)
+                foreach (var x in filteredCasesList)
                 {
                     var row = data.Rows[i].Cells;
-                    row[0].Value = x.Id;
-                    row[1].Value = x.InventoryNum;
-                    row[2].Value = x.AppellantNum;
-                    row[3].Value = x.CaseNum;
-                    row[4].Value = x.Name;
-                    row[5].Value = x.SSN;
-                    row[6].Value = x.CaseDescision;
-                    row[7].Value = x.Charge;
-                    row[8].Value = x.Type;
-                    if (!string.IsNullOrEmpty(CrimeAddress) && string.IsNullOrEmpty(x.Address)) CrimeAddress = x.Address;
+
+                    row[0].Value = x.Id;                // Id (مخفي)
+                    row[1].Value = x.InventoryNum;      // الحصر
+                    row[2].Value = x.InventoryYear;      // الحصر
+                    row[3].Value = x.CaseNum;           // المستأنف
+                    row[4].Value = x.CaseYear;          // القضية (أو ممكن دمج السنة مع الرقم)
+                    row[5].Value = x.Name;              // الاسم
+                    row[6].Value = x.SSN;               // الرقم القومي
+                    row[7].Value = x.CaseDescision;     // الحكم
+                    row[8].Value = x.Charge;            // التهمة
+                    row[9].Value = x.Type;              // التصنيف
+                    row[10].Value = x.TotalNumber;       // الرقم الكلي
+                    row[11].Value = x.TotalNumberYear;       // الرقم الكلي
+
+                    if (!string.IsNullOrEmpty(x.Address))
+                        CrimeAddress = x.Address;
+
                     i++;
                 }
 
-
             }
         }
+
+
+
         private void InventoryNum_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)
@@ -167,16 +224,25 @@ namespace Police_Station.Views
                         oldCase.CaseDescision = DescisionTxt.Text;
                         oldCase.Type = Type.Text;
                         oldCase.SSN = SSNText.Text;
-                        oldCase.AppellantNum = AppellantNum.Text;
+                        oldCase.MotherName = MotherName.Text;
                         oldCase.InventoryNum = InventoryNum.Text;
                         oldCase.CaseNum = CaseNum.Text;
+                        oldCase.CaseYear = CaseYear.Text;
+                        oldCase.InventoryYear = InventoryYear.Text;
+                        oldCase.DateDescision = DateDecision.Text;
+                        oldCase.SessionDate = SessionDate.Text;
+                        oldCase.PaymentDate = PaymentDate.Text;
+                        oldCase.TotalNumber = TotalNumber.Text;
+                        oldCase.TotalNumberYear = TotalNumberYear.Text;
+                        oldCase.Actions = Actions.Text;
+                        oldCase.X13 = X13.Text;
 
                         context.SaveChanges();
                         MessageBox.Show("تم تعديل البيانات بنجاح", "", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                         BackToShowData();
                         if (Authority.IsAdmin() == false)
-                            HandleLogs.AddLogs(Authority.User.UserName, 2, oldCase.Name, oldCase.Type);
+                            HandleLogs.AddLogs(Authority.User.Name, 2, oldCase.Name, oldCase.Type);
 
                     }
                 }
@@ -210,7 +276,7 @@ namespace Police_Station.Views
                     MessageBox.Show("تم مسح البيانات بنجاح", "", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     BackToShowData();
                     if (Authority.IsAdmin() == false)
-                        HandleLogs.AddLogs(Authority.User.UserName, 1, DeletedCase.Name, DeletedCase.Type);
+                        HandleLogs.AddLogs(Authority.User.Name, 1, DeletedCase.Name, DeletedCase.Type);
 
                 }
                 else
@@ -275,35 +341,163 @@ namespace Police_Station.Views
 
         private void PrintBtn_Click(object sender, EventArgs e)
         {
-            using (var context = new AppDbContext())
+            try
             {
-                var list = context.Cases.Where(c => c.IsActive == true && ((!string.IsNullOrEmpty(c.Name) && c.Name == CrimeName) || (!string.IsNullOrEmpty(c.SSN) && c.SSN == CrimeSSN))).ToList();
-                if (CrimeType != "") list = list.Where(c => c.Type == CrimeType).ToList();
+                // Show loading state
+                PrintBtn.Enabled = false;
+                PrintBtn.Text = "جاري التحميل...";
+                this.Cursor = Cursors.WaitCursor;
 
-                var list2 = list.Select(x => new List<string> { x.InventoryNum, x.CaseNum, x.CaseDescision, x.Charge }).ToList();
-                List<List<string>> secondTableData = new List<List<string>>
-                      {
-                        new List<string> { "بلوكامين التنفيذ", "رئيس وحدة المباحث", "مأمور مركز شرطة الفتح" },
-                        new List<string> { $"أش/  {Authority.User.UserName}", "/رائد", "/عميد" }
-                      };
-
-
-                for (int i = 0; i < list.Count; i += 15)
+                using (var context = new AppDbContext())
                 {
-                    var x = list2.Skip(i).Take(15).ToList();
-                    PdfPrint.GenerateAndPrintCriminalReportWord(
-                        CrimeName,
-                        CrimeSSN,
-                         CrimeAddress, CrimeType.Contains("مستأنف") ? "السيد المستشار رئيس نيابة/ جنوب أسيوط" : "السيد المستشار رئيس نيابة/ ثاني أسيوط"
+                    
+                    var query = context.Cases.Where(c => c.IsActive);
 
-                         ,
-                        x,
-                         secondTableData, i + 1
-                    );
+                    if(!string.IsNullOrEmpty(CrimeName))
+                        query = query.Where(c => c.Name == CrimeName);
+                    //if (!string.IsNullOrEmpty(CrimeSSN) && CrimeSSN != "0")
+                    //{
+                    //    query = query.Where(c => c.SSN == CrimeSSN);
+                    //}
+
+                    if (string.IsNullOrEmpty(CrimeName) && (string.IsNullOrEmpty(CrimeSSN) || CrimeSSN == "0"))
+                    {
+                        MessageBox.Show("يجب تحديد اسم المجرم أو الرقم القومي", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    // Apply crime type filter only if not "عرض الكل"
+                    if (!string.IsNullOrEmpty(CrimeType) && CrimeType != "عرض الكل")
+                    {
+                        query = query.Where(c => c.Type == CrimeType);
+                    }
+
+
+                    var list = query.ToList();
+
+                    // Check if any data found
+                    if (list.Count == 0)
+                    {
+                        MessageBox.Show("لا توجد بيانات مطابقة للمعايير المحددة", "لا توجد بيانات", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    // Debug: Show what data was found
+                    var result = MessageBox.Show($"تم العثور على {list.Count} سجل للطباعة", "تأكيد البيانات", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (result == DialogResult.No)
+                    {
+                        MessageBox.Show("تم إلغاء الطباعة", "إلغاء", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        return;
+                    }
+
+                    // Prepare table data
+                    // Prepare table data
+                    var list2 = list.Select(x => new List<string>
+                    {
+                        // الحصر / السنة
+                        (!string.IsNullOrEmpty(x.InventoryNum) && !string.IsNullOrEmpty(x.InventoryYear))
+                            ? $"{x.InventoryNum}/{x.InventoryYear}"
+                            : (!string.IsNullOrEmpty(x.InventoryNum) ? x.InventoryNum : "") +
+                              (!string.IsNullOrEmpty(x.InventoryYear) ? (!string.IsNullOrEmpty(x.InventoryNum) ? "/" : "") + x.InventoryYear : ""),
+
+                        // القضية / السنة
+                        (!string.IsNullOrEmpty(x.CaseNum) && !string.IsNullOrEmpty(x.CaseYear))
+                            ? $"{x.CaseNum}/{x.CaseYear}"
+                            : (!string.IsNullOrEmpty(x.CaseNum) ? x.CaseNum : "") +
+                              (!string.IsNullOrEmpty(x.CaseYear) ? (!string.IsNullOrEmpty(x.CaseNum) ? "/" : "") + x.CaseYear : ""),
+
+                        // الرقم الكلي / السنة
+                        (!string.IsNullOrEmpty(x.TotalNumber) && !string.IsNullOrEmpty(x.TotalNumberYear))
+                            ? $"{x.TotalNumber}/{x.TotalNumberYear}"
+                            : (!string.IsNullOrEmpty(x.TotalNumber) ? x.TotalNumber : "") +
+                              (!string.IsNullOrEmpty(x.TotalNumberYear) ? (!string.IsNullOrEmpty(x.TotalNumber) ? "/" : "") + x.TotalNumberYear : ""),
+
+                        // الحكم
+                        x.CaseDescision ?? "",
+
+                        // التهمة
+                        x.Charge ?? ""
+                    }).ToList();
+
+                    // Signature table data
+                    List<List<string>> secondTableData = new List<List<string>>
+                            {
+                                new List<string> { "بلوكامين التنفيذ", "ضابط تنفيذ الاحكام", "رئيس وحدة المباحث", "مأمور مركز شرطة ديروط" },
+                                new List<string> { "/اش", "/رائد", "/رائد", "/عميد" },
+                                new List<string> { Authority.User.UserName ?? "", "احمد حجازي", "محمود مرسي", "شريف السرس" }
+                            };
+
+                    // Determine target text
+                    string target = CrimeType != null && CrimeType.Contains("مستأنف") ?
+                        "السيد المستشار مدير نيابة/  ديروط" :
+                        "السيد المستشار مدير نيابة/ ديروط";
+
+                    // Print logic
+                    if (list2.Count <= 15)
+                    {
+                        // Single document
+                        PrintBtn.Text = "جاري الطباعة...";
+                        PdfPrint.GenerateAndPrintCriminalReportWord(
+                            CrimeName ?? "",
+                            CrimeSSN ?? "",
+                            CrimeAddress ?? "",
+                            target,
+                            list2,
+                            secondTableData,
+                            1
+                        );
+                        MessageBox.Show("تم الانتهاء من الطباعة", "تم", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    else
+                    {
+                        // Multiple documents - batch processing
+                        int totalBatches = (int)Math.Ceiling((double)list2.Count / 15);
+
+                        for (int i = 0; i < list2.Count; i += 15)
+                        {
+                            int batchNumber = (i / 15) + 1;
+                            PrintBtn.Text = $"طباعة {batchNumber} من {totalBatches}";
+
+                            var batch = list2.Skip(i).Take(15).ToList();
+
+                            // FIXED: Correct index calculation for sequential numbering
+                            int startingIndex = i + 1;
+
+                            PdfPrint.GenerateAndPrintCriminalReportWord(
+                                CrimeName ?? "",
+                                CrimeSSN ?? "",
+                                CrimeAddress ?? "",
+                                target,
+                                batch,
+                                secondTableData,
+                                startingIndex
+                            );
+
+                            // Small delay between prints to prevent COM issues
+                            if (i + 15 < list2.Count)
+                            {
+                                System.Threading.Thread.Sleep(1000);
+                            }
+                        }
+
+                        MessageBox.Show($"تم الانتهاء من طباعة {totalBatches} صفحة", "تم", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
                 }
 
+                // Log the action
+                HandleLogs.AddLogs(Authority.User.Name, 9, CrimeName);
             }
-            HandleLogs.AddLogs(Authority.User.UserName, 9, CrimeName);
+            catch (Exception ex)
+            {
+                MessageBox.Show($"خطأ في عملية الطباعة: {ex.Message}", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                // Reset UI state
+                PrintBtn.Enabled = true;
+                PrintBtn.Text = "طباعة";
+                this.Cursor = Cursors.Default;
+            }
         }
 
         private void data_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
@@ -314,15 +508,36 @@ namespace Police_Station.Views
                 {
                     var Id = int.Parse(data.Rows[e.RowIndex].Cells[0].Value.ToString());
                     var EditCase = new AppDbContext().Cases.Where(x => x.Id == Id).FirstOrDefault();
-                    LoadData(EditCase);
+                    LoadData(EditCase, this.currentSearchType);
                 }
             }
         }
 
         private void sectionLists_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (isReloadingSections) return; 
             CrimeType = sectionLists.Text;
-            LoadTable(CrimeSSN, CrimeName, CrimeType);
+            LoadTable(CrimeSSN, CrimeName, CrimeType, false);
         }
+
+
+        private void Type_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void data_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void data_RowPostPaint(object sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            var grid = sender as DataGridView;
+            var rowIdx = (e.RowIndex + 1).ToString();
+
+            grid.Rows[e.RowIndex].Cells["ColumnCounter"].Value = rowIdx;
+        }
+
     }
 }

@@ -22,7 +22,20 @@ namespace Police_Station.Views
         public AddCrime()
         {
             InitializeComponent();
+            InitializeDateTimePickers();
         }
+
+        private void InitializeDateTimePickers()
+        {
+            //// Set default values for date pickers
+            //JudgmentDatePicker.Value = DateTime.Now;
+            //PaymentDatePicker.Value = DateTime.Now;
+
+            //// Make date pickers optional by setting ShowCheckBox to true if available
+            //// JudgmentDatePicker.ShowCheckBox = true;
+            //// PaymentDatePicker.ShowCheckBox = true;
+        }
+
         protected override CreateParams CreateParams
         {
             get
@@ -35,25 +48,37 @@ namespace Police_Station.Views
 
         private void ClearData_Click(object sender, EventArgs e)
         {
-            Addresstxt.Text = "";
-            ChargeTxt.Text = "";
+            // تفريغ جميع الحقول
+            Type.SelectedIndex = -1;
+            InventoryNum.Text = "";
+            InventoryYear.Text = "";
+            CaseNum.Text = "";
+            CaseYear.Text = "";
+            MotherName.Text = "";
             NameTxt.Text = "";
             SSNText.Text = "";
+            Addresstxt.Text = "";
+            ChargeTxt.Text = "";
             DescisionTxt.Text = "";
-            Type.SelectedIndex = -1;
-            AppellantNum.Text = "";
-            InventoryNum.Text = "";
-            CaseNum.Text = "";
             FilesTxt.Text = "";
-            currFile = "";
+
+            // الحقول الجديدة
+            PaymentDate.Text = "";
+            TotalNumber.Text = "";
+            TotalNumberYear.Text = "";
+            SessionDate.Text = "";
+            Actions.Text = "";
+            DateDescision.Text = "";
+            X13.Text = "";
+
+            // إعادة التركيز على أول حقل
+            Type.Focus();
         }
 
         private void SaveData_Click(object sender, EventArgs e)
         {
             try
             {
-
-
                 if (Authority.CanAdd())
                 {
                     if (Type.SelectedIndex == -1)
@@ -62,16 +87,8 @@ namespace Police_Station.Views
                         return;
                     }
 
-
-                    //if(SSNText.Text.Length != 14)
-                    //{
-                    //    MessageBox.Show("يجب ان يكون رقم البطاقة مكون من 14 رقم", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    //    return;
-                    //}
-
                     var context = new AppDbContext();
                     CasesFiles files = SaveFileToDatabase(currFile);
-
 
                     Cases NewCase = new Cases()
                     {
@@ -81,15 +98,26 @@ namespace Police_Station.Views
                         CaseDescision = DescisionTxt.Text,
                         Type = Type.Text,
                         SSN = SSNText.Text,
-                        AppellantNum = AppellantNum.Text,
+                        MotherName = MotherName.Text,
                         InventoryNum = InventoryNum.Text,
+                        InventoryYear = InventoryYear.Text,
                         CaseNum = CaseNum.Text,
+                        CaseYear = CaseYear.Text,
                         IsActive = true,
-                        File = new CasesFiles()
+                        File = new CasesFiles(),
+
+                        // New fields - you may need to add these properties to your Cases model
+                        DateDescision = DateDescision.Text,
+                        PaymentDate = PaymentDate.Text,
+                        TotalNumberYear = TotalNumberYear.Text,
+                        TotalNumber = TotalNumber.Text,
+                        Actions = Actions.Text,
+                        SessionDate = SessionDate.Text,
+                        X13 = X13.Text
                     };
+
                     if (files != null)
                     {
-
                         context.CasesFiles.Add(files);
                         NewCase.File = files;
                     }
@@ -100,11 +128,7 @@ namespace Police_Station.Views
                     ClearData_Click(null, null);
 
                     if (Authority.IsAdmin() == false)
-                        HandleLogs.AddLogs(Authority.User.UserName, 0, NewCase.Name, NewCase.Type);
-                    /*  LocalDatabase local = new LocalDatabase();
-                      var httpClient = new HttpClient();
-                      var syncData = new SyncDatabases(local, context, httpClient);
-                      syncData.OnDataChanged();*/
+                        HandleLogs.AddLogs(Authority.User.Name, 0, NewCase.Name, NewCase.Type);
                 }
                 else
                 {
@@ -119,31 +143,17 @@ namespace Police_Station.Views
             {
                 MessageBox.Show(err.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-
         }
-
 
         private void InventoryNum_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)
             {
-                //string ssn = SSNText.Text.Trim();
-
-                //// Check if SSN is exactly 14 digits
-                //if (ssn.Length != 14 || !ssn.All(char.IsDigit))
-                //{
-                //    MessageBox.Show("الرقم القومي يجب أن يحتوي على 14 رقمًا فقط.", "تحقق من الرقم", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                //    SSNText.Focus();
-                //    e.SuppressKeyPress = true;
-                //    return; // Don't move focus
-                //}
-
                 // Suppress beep and move to next control
                 e.SuppressKeyPress = true;
                 this.SelectNextControl((Control)sender, true, true, true, true);
             }
         }
-
 
         private void btnUpload_Click(object sender, EventArgs e)
         {
@@ -154,7 +164,7 @@ namespace Police_Station.Views
 
                 if (openFileDialog.ShowDialog() == DialogResult.OK)
                 {
-                    if (new FileInfo(openFileDialog.FileName).Length <= 1000 * 1024 * 1024) // 10 MB limit
+                    if (new FileInfo(openFileDialog.FileName).Length <= 1000 * 1024 * 1024) // 1000 MB limit
                     {
                         currFile = openFileDialog.FileName;
                         FilesTxt.Text = "\"" + Path.GetFileName(currFile) + "\"";
@@ -166,6 +176,7 @@ namespace Police_Station.Views
                 }
             }
         }
+
         private CasesFiles SaveFileToDatabase(string filePath)
         {
             if (filePath == "" || filePath == null)
@@ -181,9 +192,32 @@ namespace Police_Station.Views
                 };
                 return fileEntity;
             }
-
         }
 
+        private void Type_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // Handle type selection change if needed
+        }
 
+        private void tableLayoutPanel2_Paint(object sender, PaintEventArgs e)
+        {
+            // Handle table layout paint event if needed
+        }
+
+        private void label2_Click(object sender, EventArgs e)
+        {
+            // Handle label click if needed
+        }
+
+        // Additional event handlers for new controls can be added here
+        private void JudgmentDatePicker_ValueChanged(object sender, EventArgs e)
+        {
+            // Handle judgment date change if needed
+        }
+
+        private void PaymentDatePicker_ValueChanged(object sender, EventArgs e)
+        {
+            // Handle payment date change if needed
+        }
     }
 }

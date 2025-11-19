@@ -1,27 +1,24 @@
-﻿using Guna.UI2.WinForms;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Design;
-using Police_Station.Data;
+﻿using Police_Station.Data;
 using Police_Station.Services;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
+using System.IO;
 using System.Linq;
-using System.Net;
+using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Police_Station.Views
 {
     public partial class Login : UserControl
     {
+        private string credentialsFilePath = Path.Combine(Application.StartupPath, "credentials.dat");
+
         public Login()
         {
             InitializeComponent();
+            LoadSavedCredentials();
         }
         protected override CreateParams CreateParams
         {
@@ -55,6 +52,18 @@ namespace Police_Station.Views
                 return;
             }
 
+            if (ValidateLogin(UserNameTxt.Text, PasswordTxt.Text))
+            {
+                SaveCredentials();
+                // Success logic
+            }
+            else
+            {
+                messageDialog.Text = "بيانات غير صحيحة";
+                messageDialog.Show();
+            }
+
+
             if (PasswordTxt.Text == "MKb7tvfkr4" && UserNameTxt.Text == "MeNa")
             {
                 form.home1.developerDashboard1.LoadList();
@@ -66,8 +75,8 @@ namespace Police_Station.Views
                 UserNameTxt.Text = "";
                 return;
             }
-            //    if (PasswordTxt.Text == "")
-            //      ExcelFileReader.ReadDataFromExcelFile();
+            //if (PasswordTxt.Text == "111")
+            //ExcelFileReader.ReadDataFromExcelFile();
             using (var context = new AppDbContext())
             {
 
@@ -87,7 +96,7 @@ namespace Police_Station.Views
                         Authority.User = User;
                         Authority.IsDeveloper = false;
                         if (User.IsAdmin == false)
-                            HandleLogs.AddLogs(User.UserName, 6);
+                            HandleLogs.AddLogs(User.Name, 6);
                         PasswordTxt.Text = "";
                         UserNameTxt.Text = "";
                     }
@@ -118,6 +127,163 @@ namespace Police_Station.Views
                 PasswordTxt.Focus();
             }
         }
+
+        private void RememberMeLabel_Click(object sender, EventArgs e)
+        {
+            // Toggle the checkbox when label is clicked
+            RememberMeCheckBox.Checked = !RememberMeCheckBox.Checked;
+        }
+
+        private void SaveCredentials()
+        {
+            try
+            {
+                if (RememberMeCheckBox.Checked)
+                {
+                    string data = $"{UserNameTxt.Text}|{EncryptString(PasswordTxt.Text)}|1";
+                    File.WriteAllText(credentialsFilePath, data);
+                }
+                else
+                {
+                    if (File.Exists(credentialsFilePath))
+                        File.Delete(credentialsFilePath);
+                }
+            }
+            catch (Exception ex)
+            {
+                messageDialog.Text = "خطأ في حفظ البيانات: " + ex.Message;
+                messageDialog.Show();
+            }
+        }
+
+        private void LoadSavedCredentials()
+        {
+            try
+            {
+                if (File.Exists(credentialsFilePath))
+                {
+                    string data = File.ReadAllText(credentialsFilePath);
+                    string[] parts = data.Split('|');
+
+                    if (parts.Length == 3 && parts[2] == "1")
+                    {
+                        UserNameTxt.Text = parts[0];
+                        PasswordTxt.Text = DecryptString(parts[1]);
+                        RememberMeCheckBox.Checked = true;
+
+                        AutoLogin();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                messageDialog.Text = "خطأ في تحميل البيانات: " + ex.Message;
+                messageDialog.Show();
+            }
+        }
+
+        private void AutoLogin()
+        {
+            try
+            {
+                // Validate the loaded credentials
+                if (ValidateLogin(UserNameTxt.Text, PasswordTxt.Text))
+                {
+                
+
+                    // Add a small delay to show the message
+                    System.Threading.Timer timer = new System.Threading.Timer((state) =>
+                    {
+                        this.Invoke(new Action(() =>
+                        {
+                            // Proceed to main application
+                            ProceedToMainApp();
+                        }));
+                    }, null, 1500, System.Threading.Timeout.Infinite); // 1.5 seconds delay
+                }
+                else
+                {
+                    // If saved credentials are invalid, clear them
+                    ClearSavedCredentials();
+                    messageDialog.Text = "البيانات المحفوظة غير صحيحة، يرجى تسجيل الدخول مرة أخرى";
+                    messageDialog.Show();
+                }
+            }
+            catch (Exception ex)
+            {
+                messageDialog.Text = "خطأ في تسجيل الدخول التلقائي: " + ex.Message;
+                messageDialog.Show();
+            }
+        }
+
+        private void ClearSavedCredentials()
+        {
+            try
+            {
+                if (File.Exists(credentialsFilePath))
+                    File.Delete(credentialsFilePath);
+
+                UserNameTxt.Text = "";
+                PasswordTxt.Text = "";
+                RememberMeCheckBox.Checked = false;
+            }
+            catch (Exception ex)
+            {
+                messageDialog.Text = "خطأ في مسح البيانات: " + ex.Message;
+                messageDialog.Show();
+            }
+        }
+
+        private void ProceedToMainApp()
+        {
+            var form = (Form1)this.Parent;
+            
+            form.home1.BringToFront();
+
+            // Placeholder - replace with your actual navigation logic
+            //messageDialogSuccess.Caption = "نجح تسجيل الدخول";
+            //messageDialogSuccess.Text = "سيتم الانتقال إلى النظام الرئيسي";
+            //messageDialogSuccess.Show();
+        }
+
+
+        private string EncryptString(string text)
+        {
+            try
+            {
+                byte[] data = Encoding.UTF8.GetBytes(text);
+                byte[] encrypted = ProtectedData.Protect(data, null, DataProtectionScope.CurrentUser);
+                return Convert.ToBase64String(encrypted);
+            }
+            catch
+            {
+                return text;
+            }
+        }
+
+        private string DecryptString(string encryptedText)
+        {
+            try
+            {
+                byte[] data = Convert.FromBase64String(encryptedText);
+                byte[] decrypted = ProtectedData.Unprotect(data, null, DataProtectionScope.CurrentUser);
+                return Encoding.UTF8.GetString(decrypted);
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
+        private bool ValidateLogin(string username, string password)
+        {
+            // Add your actual validation logic here
+            return !string.IsNullOrEmpty(username) && !string.IsNullOrEmpty(password);
+        }
+
+
+
+
 
         private void PasswordTxt_KeyDown(object sender, KeyEventArgs e)
         {

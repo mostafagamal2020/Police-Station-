@@ -13,6 +13,7 @@ namespace Police_Station.Views
         /// </summary>
         private System.ComponentModel.IContainer components = null;
         private Guna.UI2.WinForms.Guna2MessageDialog messageDialog;
+        private Guna.UI2.WinForms.Guna2MessageDialog messageDialogSuccess;
 
         private PrivateFontCollection pfc = new PrivateFontCollection();
         private Font customFont;
@@ -150,6 +151,12 @@ namespace Police_Station.Views
             guna2PictureBox3.Size = new Size((int)(30 * scale), (int)(30 * scale));
             guna2PictureBox3.Location = new Point(margin, PasswordTxt.Top + (PasswordTxt.Height - guna2PictureBox3.Height) / 2);
 
+            RememberMeCheckBox.Size = new Size((int)(25 * scale), (int)(25 * scale));
+            RememberMeCheckBox.Location = new Point(panelWidth - margin - RememberMeCheckBox.Width, (int)(375 * scale));
+
+            RememberMeLabel.Location = new Point(RememberMeCheckBox.Left - RememberMeLabel.Width - 10, RememberMeCheckBox.Top + 2);
+
+
             // Login button
             LoginBtn.Size = new Size(controlWidth, (int)(55 * scale));
             LoginBtn.Location = new Point(margin, (int)(420 * scale));
@@ -168,8 +175,11 @@ namespace Police_Station.Views
             this.label2 = new System.Windows.Forms.Label();
             this.PasswordTxt = new Guna.UI2.WinForms.Guna2TextBox();
             this.UserNameTxt = new Guna.UI2.WinForms.Guna2TextBox();
+            this.RememberMeCheckBox = new Guna.UI2.WinForms.Guna2CheckBox();
+            this.RememberMeLabel = new System.Windows.Forms.Label();
             this.label5 = new System.Windows.Forms.Label();
             this.messageDialog = new Guna.UI2.WinForms.Guna2MessageDialog();
+            this.messageDialogSuccess = new Guna.UI2.WinForms.Guna2MessageDialog();
             this.label6 = new System.Windows.Forms.Label();
             this.guna2Panel2 = new Guna.UI2.WinForms.Guna2Panel();
             this.guna2Separator1 = new Guna.UI2.WinForms.Guna2Separator();
@@ -202,7 +212,7 @@ namespace Police_Station.Views
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(334, 60);
             //this.label1.TabIndex = 2;
-            this.label1.Text = "مركز شرطة الفتح";
+            this.label1.Text = "مركز شرطة ديروط";
             this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // guna2Panel1
@@ -217,6 +227,8 @@ namespace Police_Station.Views
             this.guna2Panel1.Controls.Add(this.label2);
             this.guna2Panel1.Controls.Add(this.PasswordTxt);
             this.guna2Panel1.Controls.Add(this.UserNameTxt);
+            this.guna2Panel1.Controls.Add(this.RememberMeCheckBox);
+            this.guna2Panel1.Controls.Add(this.RememberMeLabel);
             this.guna2Panel1.FillColor = System.Drawing.Color.White;
             this.guna2Panel1.Location = new System.Drawing.Point(0, 0);
             this.guna2Panel1.Name = "guna2Panel1";
@@ -358,6 +370,40 @@ namespace Police_Station.Views
             this.UserNameTxt.Size = new System.Drawing.Size(315, 67);
             this.UserNameTxt.TabIndex = 1;
             this.UserNameTxt.KeyDown += new System.Windows.Forms.KeyEventHandler(this.UserNameTxt_KeyDown);
+
+            // 
+            // RememberMeCheckBox
+            // 
+            this.RememberMeCheckBox.Animated = true;
+            this.RememberMeCheckBox.BackColor = System.Drawing.Color.Transparent;
+            this.RememberMeCheckBox.CheckedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(42)))), ((int)(((byte)(86)))));
+            this.RememberMeCheckBox.CheckedState.BorderRadius = 4;
+            this.RememberMeCheckBox.CheckedState.BorderThickness = 2;
+            this.RememberMeCheckBox.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(42)))), ((int)(((byte)(86)))));
+            this.RememberMeCheckBox.CheckMarkColor = System.Drawing.Color.White;
+            this.RememberMeCheckBox.Location = new System.Drawing.Point(50, 400);
+            this.RememberMeCheckBox.Name = "RememberMeCheckBox";
+            this.RememberMeCheckBox.Size = new System.Drawing.Size(25, 25);
+            this.RememberMeCheckBox.TabIndex = 3;
+            this.RememberMeCheckBox.UncheckedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(125)))), ((int)(((byte)(137)))), ((int)(((byte)(149)))));
+            this.RememberMeCheckBox.UncheckedState.BorderRadius = 4;
+            this.RememberMeCheckBox.UncheckedState.BorderThickness = 2;
+            this.RememberMeCheckBox.UncheckedState.FillColor = System.Drawing.Color.White;
+            this.RememberMeCheckBox.UseVisualStyleBackColor = false;
+            // 
+            // RememberMeLabel
+            // 
+            this.RememberMeLabel.AutoSize = true;
+            this.RememberMeLabel.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.RememberMeLabel.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular);
+            this.RememberMeLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.RememberMeLabel.Location = new System.Drawing.Point(80, 402);
+            this.RememberMeLabel.Name = "RememberMeLabel";
+            this.RememberMeLabel.Size = new System.Drawing.Size(84, 25);
+            this.RememberMeLabel.TabIndex = 14;
+            this.RememberMeLabel.Text = "تذكرني";
+            this.RememberMeLabel.Click += new System.EventHandler(this.RememberMeLabel_Click);
+            // 
             // 
             // label5
             // 
@@ -375,12 +421,22 @@ namespace Police_Station.Views
             // 
             // messageDialog
             // 
-            this.messageDialog.Buttons = Guna.UI2.WinForms.MessageDialogButtons.OK;
-            this.messageDialog.Caption = "تنبيه";
-            this.messageDialog.Icon = Guna.UI2.WinForms.MessageDialogIcon.Warning;
-            this.messageDialog.Parent = this.ParentForm;
-            this.messageDialog.Style = Guna.UI2.WinForms.MessageDialogStyle.Light;
-            this.messageDialog.Text = null;
+            //this.messageDialog.Buttons = Guna.UI2.WinForms.MessageDialogButtons.OK;
+            //this.messageDialog.Caption = "تنبيه";
+            //this.messageDialog.Icon = Guna.UI2.WinForms.MessageDialogIcon.Warning;
+            //this.messageDialog.Parent = this.ParentForm;
+            //this.messageDialog.Style = Guna.UI2.WinForms.MessageDialogStyle.Light;
+            //this.messageDialog.Text = null;
+
+            //// 
+            //// messageDialog
+            //// 
+            //this.messageDialogSuccess.Buttons = Guna.UI2.WinForms.MessageDialogButtons.OK;
+            //this.messageDialogSuccess.Caption = "تم";
+            //this.messageDialogSuccess.Icon = Guna.UI2.WinForms.MessageDialogIcon.Information;
+            //this.messageDialogSuccess.Parent = this.ParentForm;
+            //this.messageDialogSuccess.Style = Guna.UI2.WinForms.MessageDialogStyle.Light;
+            //this.messageDialogSuccess.Text = null;
             // 
             // label6
             // 
@@ -391,7 +447,7 @@ namespace Police_Station.Views
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(162, 37);
             //this.label6.TabIndex = 3;
-            this.label6.Text = "وزارة الداخلية";
+            this.label6.Text = "";
             this.label6.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // guna2Panel2
@@ -462,6 +518,8 @@ namespace Police_Station.Views
         private Guna.UI2.WinForms.Guna2Panel guna2Panel2;
         private Guna.UI2.WinForms.Guna2Separator guna2Separator1;
         private Guna.UI2.WinForms.Guna2TextBox UserNameTxt;
+        private Guna.UI2.WinForms.Guna2CheckBox RememberMeCheckBox;
+        private System.Windows.Forms.Label RememberMeLabel;
         private Guna.UI2.WinForms.Guna2Button LoginBtn;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label label3;

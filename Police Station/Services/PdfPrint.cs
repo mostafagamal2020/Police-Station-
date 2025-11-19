@@ -10,177 +10,165 @@ using Microsoft.Office.Interop.Word;
 using Police_Station.Services;
 using System.Web.UI.WebControls;
 using System.Threading.Tasks;
+using System.Linq;
+using System.Runtime.InteropServices;
+
+// Alternative: If you want to use the constants, add this using statement
+using Word = Microsoft.Office.Interop.Word;
 
 public class PdfPrint
 {
-  /*  public static void GenerateAndPrintCriminalReport(
-        string criminalName,
-        string nationalId,
-        List<List<string>> tableData,
-        List<List<string>> secondTableData
-    )
-    {
-        try
-        {
-            // Create a memory stream to store the PDF
-            using (MemoryStream memoryStream = new MemoryStream())
-            {
-                // Create a document with A4 page size
-                Document document = new Document(PageSize.A4, 50, 50, 50, 50);
-                PdfWriter writer = PdfWriter.GetInstance(document, memoryStream);
-                document.Open();
+    /*  public static void GenerateAndPrintCriminalReport(
+          string criminalName,
+          string nationalId,
+          List<List<string>> tableData,
+          List<List<string>> secondTableData
+      )
+      {
+          try
+          {
+              // Create a memory stream to store the PDF
+              using (MemoryStream memoryStream = new MemoryStream())
+              {
+                  // Create a document with A4 page size
+                  Document document = new Document(PageSize.A4, 50, 50, 50, 50);
+                  PdfWriter writer = PdfWriter.GetInstance(document, memoryStream);
+                  document.Open();
 
-                // Set Arabic font
-                
-                Font baseFont = FontFactory.GetFont("Cairo", 16.0f, 8,BaseColor.BLACK);
-                Font arabicFont = FontFactory.GetFont("Cairo", 16.0f,8, BaseColor.BLACK); 
-                Font arabicBoldFont = FontFactory.GetFont("Cairo", 14.0f,12, BaseColor.BLACK);
+                  // Set Arabic font
 
-                // Add the header on the top right
-                Paragraph header = new Paragraph("مديرية أمن أسيوط\nقسم أول أسيوط\nوحدة المباحث", arabicFont);
-                header.Alignment = Element.ALIGN_RIGHT;
-                document.Add(header);
+                  Font baseFont = FontFactory.GetFont("Cairo", 16.0f, 8,BaseColor.BLACK);
+                  Font arabicFont = FontFactory.GetFont("Cairo", 16.0f,8, BaseColor.BLACK); 
+                  Font arabicBoldFont = FontFactory.GetFont("Cairo", 14.0f,12, BaseColor.BLACK);
 
-                // Add space
-                document.Add(new Paragraph("\n"));
+                  // Add the header on the top right
+                  Paragraph header = new Paragraph("مديرية أمن أسيوط\nقسم أول أسيوط\nوحدة المباحث", arabicFont);
+                  header.Alignment = Element.ALIGN_RIGHT;
+                  document.Add(header);
 
-                // Add the title in the center
-                Paragraph title = new Paragraph("السيد المستشار رئيس نيابة أول أسيوط", arabicBoldFont);
-                title.Alignment = Element.ALIGN_CENTER;
-                document.Add(title);
+                  // Add space
+                  document.Add(new Paragraph("\n"));
 
-                // Add space
-                document.Add(new Paragraph("\n"));
+                  // Add the title in the center
+                  Paragraph title = new Paragraph("السيد المستشار رئيس نيابة أول أسيوط", arabicBoldFont);
+                  title.Alignment = Element.ALIGN_CENTER;
+                  document.Add(title);
 
-                // Add the paragraph on the right
-                string paragraphText = $"مرسل إليكم المحكوم عليه/{criminalName}\n" +
-                                       $"المقيم ش ناصر حي السادات - يحمل قومي رقم {nationalId}";
-                Paragraph criminalInfo = new Paragraph(paragraphText, arabicFont);
-                criminalInfo.Alignment = Element.ALIGN_RIGHT;
-                document.Add(criminalInfo);
+                  // Add space
+                  document.Add(new Paragraph("\n"));
 
-                // Add space
-                document.Add(new Paragraph("\n"));
+                  // Add the paragraph on the right
+                  string paragraphText = $"مرسل إليكم المحكوم عليه/{criminalName}\n" +
+                                         $"المقيم ش ناصر حي السادات - يحمل قومي رقم {nationalId}";
+                  Paragraph criminalInfo = new Paragraph(paragraphText, arabicFont);
+                  criminalInfo.Alignment = Element.ALIGN_RIGHT;
+                  document.Add(criminalInfo);
 
-                // Add the first table (5 columns)
-                PdfPTable firstTable = new PdfPTable(5);
-                firstTable.RunDirection = PdfWriter.RUN_DIRECTION_RTL; // Set right-to-left direction
-                firstTable.WidthPercentage = 100;
+                  // Add space
+                  document.Add(new Paragraph("\n"));
 
-                // Add headers to the first table
-                string[] firstTableHeaders = { "الترتيب", "X", "Y", "Z", "C" };
-                foreach (string headerText in firstTableHeaders)
-                {
-                    PdfPCell cell = new PdfPCell(new Phrase(headerText, arabicBoldFont))
-                    {
-                        HorizontalAlignment = Element.ALIGN_CENTER,
-                        VerticalAlignment = Element.ALIGN_MIDDLE
-                    };
-                    firstTable.AddCell(cell);
-                }
+                  // Add the first table (5 columns)
+                  PdfPTable firstTable = new PdfPTable(5);
+                  firstTable.RunDirection = PdfWriter.RUN_DIRECTION_RTL; // Set right-to-left direction
+                  firstTable.WidthPercentage = 100;
 
-                // Add rows to the first table
-                for (int i = 0; i < tableData.Count; i++)
-                {
-                    firstTable.AddCell(new PdfPCell(new Phrase((i + 1).ToString(), arabicFont)) { HorizontalAlignment = Element.ALIGN_CENTER });
-                    foreach (var item in tableData[i])
-                    {
-                        firstTable.AddCell(new PdfPCell(new Phrase(item, arabicFont)) { HorizontalAlignment = Element.ALIGN_CENTER });
-                    }
-                }
-                document.Add(firstTable);
+                  // Add headers to the first table
+                  string[] firstTableHeaders = { "الترتيب", "X", "Y", "Z", "C" };
+                  foreach (string headerText in firstTableHeaders)
+                  {
+                      PdfPCell cell = new PdfPCell(new Phrase(headerText, arabicBoldFont))
+                      {
+                          HorizontalAlignment = Element.ALIGN_CENTER,
+                          VerticalAlignment = Element.ALIGN_MIDDLE
+                      };
+                      firstTable.AddCell(cell);
+                  }
 
-                // Add space
-                document.Add(new Paragraph("\n"));
+                  // Add rows to the first table
+                  for (int i = 0; i < tableData.Count; i++)
+                  {
+                      firstTable.AddCell(new PdfPCell(new Phrase((i + 1).ToString(), arabicFont)) { HorizontalAlignment = Element.ALIGN_CENTER });
+                      foreach (var item in tableData[i])
+                      {
+                          firstTable.AddCell(new PdfPCell(new Phrase(item, arabicFont)) { HorizontalAlignment = Element.ALIGN_CENTER });
+                      }
+                  }
+                  document.Add(firstTable);
 
-                // Add the second table (3 columns and 2 rows)
-                PdfPTable secondTable = new PdfPTable(3);
-                secondTable.RunDirection = PdfWriter.RUN_DIRECTION_RTL; // Set right-to-left direction
-                secondTable.WidthPercentage = 100;
+                  // Add space
+                  document.Add(new Paragraph("\n"));
 
-                // Add rows to the second table
-                foreach (var row in secondTableData)
-                {
-                    foreach (var item in row)
-                    {
-                        PdfPCell cell = new PdfPCell(new Phrase(item, arabicFont))
-                        {
-                            HorizontalAlignment = Element.ALIGN_CENTER,
-                            VerticalAlignment = Element.ALIGN_MIDDLE
-                        };
-                        secondTable.AddCell(cell);
-                    }
-                }
-                document.Add(secondTable);
+                  // Add the second table (3 columns and 2 rows)
+                  PdfPTable secondTable = new PdfPTable(3);
+                  secondTable.RunDirection = PdfWriter.RUN_DIRECTION_RTL; // Set right-to-left direction
+                  secondTable.WidthPercentage = 100;
 
-                // Close the document
-                document.Close();
+                  // Add rows to the second table
+                  foreach (var row in secondTableData)
+                  {
+                      foreach (var item in row)
+                      {
+                          PdfPCell cell = new PdfPCell(new Phrase(item, arabicFont))
+                          {
+                              HorizontalAlignment = Element.ALIGN_CENTER,
+                              VerticalAlignment = Element.ALIGN_MIDDLE
+                          };
+                          secondTable.AddCell(cell);
+                      }
+                  }
+                  document.Add(secondTable);
 
-                // Print the document
-                PrintFile(memoryStream.ToArray());
-                MessageBox.Show("Success: ");
+                  // Close the document
+                  document.Close();
 
-            }
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show("Error: " + ex.Message);
-        }
-    }
-    */
+                  // Print the document
+                  PrintFile(memoryStream.ToArray());
+                  MessageBox.Show("Success: ");
+
+              }
+          }
+          catch (Exception ex)
+          {
+              MessageBox.Show("Error: " + ex.Message);
+          }
+      }
+      */
     public static void GenerateAndPrintCriminalReportWord(
         string criminalName,
         string nationalId,
         string address,
         string target,
         List<List<string>> tableData,
-        List<List<string>> secondTableData,int index)
+        List<List<string>> secondTableData,
+        int index)
     {
         dynamic wordApp = null;
         dynamic wordDoc = null;
+
         try
         {
             // Create Word Application and Document
-             wordApp = new Application();
-             wordDoc = wordApp.Documents.Add();
+            wordApp = new Microsoft.Office.Interop.Word.Application();
+            wordApp.Visible = false;
+            wordApp.DisplayAlerts = 0; // wdAlertsNone = 0
+            wordDoc = wordApp.Documents.Add();
 
             // Set document's orientation to portrait and margins
-            wordDoc.PageSetup.Orientation = WdOrientation.wdOrientPortrait;
+            //wordDoc.PageSetup.Orientation = 1; // wdOrientPortrait = 0
+            wordDoc.PageSetup.Orientation = 0;
             wordDoc.PageSetup.TopMargin = wordApp.CentimetersToPoints(2);
             wordDoc.PageSetup.BottomMargin = wordApp.CentimetersToPoints(2);
             wordDoc.PageSetup.LeftMargin = wordApp.CentimetersToPoints(2);
             wordDoc.PageSetup.RightMargin = wordApp.CentimetersToPoints(2);
-            wordDoc.Paragraphs.Alignment = WdParagraphAlignment.wdAlignParagraphRight;
-            wordDoc.PageSetup.PaperSize = WdPaperSize.wdPaperA4;
+            wordDoc.Paragraphs.Alignment = 2; // wdAlignParagraphRight = 2
+            wordDoc.PageSetup.PaperSize = WdPaperSize.wdPaperA4;            // wdPaperA4 = 6
+            //wordDoc.PageSetup.PageWidth = wordApp.CentimetersToPoints(21.0f);  // A4 width
+            //wordDoc.PageSetup.PageHeight = wordApp.CentimetersToPoints(29.7f); // A4 height
 
-            // Add the header in the top-right
-            dynamic headerParagraph = wordDoc.Content.Paragraphs.Add();
-            headerParagraph.Range.Text = "مديرية أمن أسيوط";
-            headerParagraph.Range.Font.NameBi = "Cairo"; // Set the font for all lines
-            headerParagraph.Range.Font.SizeBi = 11; // Set the size for all lines
-            headerParagraph.Range.Font.BoldBi = 1; // Set bold for all lines
-            headerParagraph.Alignment = WdParagraphAlignment.wdAlignParagraphRight;
-            headerParagraph.SpaceAfter = 0;
-            headerParagraph.SpaceBefore = 12;
-            headerParagraph.Range.InsertParagraphAfter();
-            dynamic headerParagraph2 = wordDoc.Content.Paragraphs.Add();
-            headerParagraph2.Range.Text = "مركز شرطة الفتح";
-            headerParagraph2.Range.Font.NameBi = "Cairo"; // Set the font for all lines
-            headerParagraph2.Range.Font.SizeBi = 10; // Set the size for all lines
-            headerParagraph2.Range.Font.BoldBi = 1; // Set bold for all lines
-            headerParagraph2.Alignment = WdParagraphAlignment.wdAlignParagraphRight;
-            headerParagraph2.SpaceAfter = 0;
-            headerParagraph2.SpaceBefore = 0;
-            headerParagraph2.Range.InsertParagraphAfter();
-            dynamic headerParagraph3 = wordDoc.Content.Paragraphs.Add();
-            headerParagraph3.Range.Text = "وحدة المباحث";
-            headerParagraph3.Range.Font.NameBi = "Cairo"; // Set the font for all lines
-            headerParagraph3.Range.Font.SizeBi = 9; // Set the size for all lines
-            headerParagraph3.Range.Font.BoldBi = 1; // Set bold for all lines
-            headerParagraph3.Alignment = WdParagraphAlignment.wdAlignParagraphRight;
-            headerParagraph3.SpaceAfter = 12;
-            headerParagraph3.SpaceBefore = 0;
-            headerParagraph3.Range.InsertParagraphAfter();
+            // Add the header sections
+            AddHeaderParagraphDynamic(wordDoc, "مديرية أمن أسيوط", 13, 12, 0);
+            AddHeaderParagraphDynamic(wordDoc, "مركز شرطة ديروط", 13, 0, 0);
+            AddHeaderParagraphDynamic(wordDoc, "وحدة المباحث", 13, 0, 12);
 
             // Add the title in the center
             dynamic titleParagraph = wordDoc.Content.Paragraphs.Add();
@@ -188,135 +176,214 @@ public class PdfPrint
             titleParagraph.Range.Font.NameBi = "Cairo";
             titleParagraph.Range.Font.SizeBi = 16;
             titleParagraph.Range.Font.Bold = 8;
-            titleParagraph.Alignment = WdParagraphAlignment.wdAlignParagraphCenter;
-            titleParagraph.Range.InsertParagraphAfter();
+            titleParagraph.Alignment = 1; // wdAlignParagraphCenter = 1
             titleParagraph.Range.ParagraphFormat.SpaceBefore = 0.0f;
             titleParagraph.Range.ParagraphFormat.SpaceAfter = 0.0f;
+            titleParagraph.Range.InsertParagraphAfter();
 
-            // Add the paragraph on the right
-            dynamic infoParagraph = wordDoc.Content.Paragraphs.Add();
-            infoParagraph.Range.Text = $"مرسل إليكم المحكوم عليه/{criminalName}";
-            infoParagraph.Range.Font.NameBi = "Cairo";
-            infoParagraph.Range.Font.SizeBi = 12;
-            infoParagraph.Range.Font.boldBi = 4;
-            infoParagraph.Alignment = WdParagraphAlignment.wdAlignParagraphRight;
-            infoParagraph.SpaceAfter = 0;
-            infoParagraph.Range.InsertParagraphAfter();
-            dynamic infoParagraph2 = wordDoc.Content.Paragraphs.Add();
-            infoParagraph2.Range.Text = $"المقيم {address} - يحمل قومي رقم {nationalId}";
-            infoParagraph2.Range.Font.NameBi = "Cairo";
-            infoParagraph2.Range.Font.SizeBi = 12;
-            infoParagraph2.Range.Font.boldBi = 4;
-            infoParagraph2.Alignment = WdParagraphAlignment.wdAlignParagraphRight;
-            infoParagraph2.SpaceAfter = 12;
-            infoParagraph2.Range.InsertParagraphAfter();
+            // Add criminal information
+            AddInfoParagraphDynamic(wordDoc, $"مرسل إليكم المحكوم عليه/{criminalName}", 0);
+            AddInfoParagraphDynamic(wordDoc, $"المقيم {address} - يحمل رقم قومي {nationalId}", 12);
 
-            // Add the first table (5 columns)
-            dynamic firstTable = wordDoc.Tables.Add(wordDoc.Paragraphs.Add().Range, tableData.Count + 1, 5);
-            firstTable.Range.Font.NameBi = "Cairo";
-            firstTable.Range.Font.SizeBi = 12;
-            firstTable.Columns[1].Width = 50;
-            firstTable.Columns[4].Width += 30;
-            firstTable.Columns[5].Width += 30;
-            firstTable.TableDirection = WdTableDirection.wdTableDirectionRtl;
-            firstTable.Rows.Alignment = WdRowAlignment.wdAlignRowCenter;
-            firstTable.Borders.InsideLineStyle = WdLineStyle.wdLineStyleSingle;
-            firstTable.Borders.OutsideLineStyle = WdLineStyle.wdLineStyleSingle;
-            firstTable.Borders.InsideLineWidth = WdLineWidth.wdLineWidth150pt;
-            firstTable.Borders.OutsideLineWidth = WdLineWidth.wdLineWidth150pt;
-            firstTable.Range.ParagraphFormat.SpaceBefore = wordApp.CentimetersToPoints(0.0f); // Move body table up by half a centimeter
-            firstTable.Range.ParagraphFormat.SpaceAfter = wordApp.CentimetersToPoints(0.0f); // Move body table up by half a centimeter
-
-
-
-            // Add headers to the first table
-            string[] firstTableHeaders = { "م", "الحصر/السنة", "القضية/السنة", "الحكم", "التهمة" };
-            for (int col = 0; col < 5; col++)
+            // Only create table if we have data
+            if (tableData != null && tableData.Count > 0)
             {
-                firstTable.Cell(1, col+1).Range.Text = firstTableHeaders[col];
-                firstTable.Cell(1, col+1).Shading.BackgroundPatternColor = WdColor.wdColorGray10;
-                firstTable.Cell(1, col + 1).Range.Font.BoldBi = 4; // Set bold for headers
-                firstTable.Cell(1, col + 1).Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphCenter;
-                firstTable.Cell(1, col + 1).VerticalAlignment = WdCellVerticalAlignment.wdCellAlignVerticalCenter;
-                // table.Cell(1, i + 1).Range.ParagraphFormat.ReadingOrder = Word.WdReadingOrder.wdReadingOrderLtr;
-                firstTable.Cell(1, col + 1).Range.Font.SizeBi = 12;
-                firstTable.Cell(1, col + 1).Range.ParagraphFormat.SpaceBefore = 1.5f;
-                firstTable.Cell(1, col + 1).Range.ParagraphFormat.SpaceAfter = 1.5f;
-                firstTable.Cell(1, col + 1).Range.Font.NameBi = "Cairo";
-
+                CreateMainDataTableDynamic(wordDoc, wordApp, tableData, index);
             }
 
-            // Add rows to the first table
-            for (int i = 0; i < tableData.Count; i++)
+            // Add spacing and signature table
+            if (secondTableData != null && secondTableData.Count > 0)
             {
-                firstTable.Cell(i + 2, 1).Range.Text = (index).ToString();
-                index++;
-                firstTable.Cell(i + 2, 1).Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphCenter;
-
-                for (int j = 0; j < tableData[i].Count; j++)
-                {
-                    firstTable.Cell(i + 2, j + 2).Range.Text = tableData[i][j];
-                    firstTable.Cell(i + 2, j + 2).Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphCenter;
-                    firstTable.Cell(i + 2, j + 2).VerticalAlignment = WdCellVerticalAlignment.wdCellAlignVerticalCenter;
-                    firstTable.Cell(i + 2, j + 2).Range.Font.SizeBi = 9;
-                    firstTable.Cell(i + 2, j + 2).Range.Font.BoldBi = 4;
-                    firstTable.Cell(i + 2, j + 2).Range.Font.NameBi = "Cairo";
-                    firstTable.Cell(i + 2, j + 2).Range.ParagraphFormat.SpaceBefore = 1.5f;
-                    firstTable.Cell(i + 2, j + 2).Range.ParagraphFormat.SpaceAfter = 1.5f;
-
-
-                }
-            }
-            dynamic par = wordDoc.Paragraphs.Add();
-            par.Range.Text = "";
-            par.Range.Font.NameBi = "Cairo";  // Apply the font for Bi-Directional (Arabic) text
-            par.Range.Font.SizeBi = 1;  // Set font size for Arabic text
-            par.Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphRight;  // Align center
-            par.Range.BoldBi = 8;
-            par.Range.ParagraphFormat.SpaceBefore = 0.0f;
-            par.Range.ParagraphFormat.SpaceAfter = 0.0f;
-
-            // par.Range.ParagraphFormat.ReadingOrder = Word.WdReadingOrder.wdReadingOrderRtl;  // Ensure it's right-to-left
-            par.Range.InsertParagraphAfter();
-            // Add the second table (3 columns and 2 rows)
-            dynamic secondTable = wordDoc.Tables.Add(par.Range, secondTableData.Count, 3);
-            secondTable.Range.Font.NameBi = "Cairo";
-            secondTable.Range.Font.SizeBi = 12;
-            secondTable.Borders.InsideLineStyle = WdLineStyle.wdLineStyleNone;
-            secondTable.Borders.OutsideLineStyle = WdLineStyle.wdLineStyleNone;
-            secondTable.TableDirection = WdTableDirection.wdTableDirectionRtl;
-
-
-
-            secondTable.Range.ParagraphFormat.SpaceBefore = wordApp.CentimetersToPoints(0.0f); // Move body table up by half a centimeter
-            // Add rows to the second table
-            for (int i = 0; i < secondTableData.Count; i++)
-            {
-                for (int j = 0; j < secondTableData[i].Count; j++)
-                {
-                    secondTable.Cell(i + 1, j + 1).Range.Text = secondTableData[i][j];
-                    secondTable.Cell(i + 1, j + 1).Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphRight;
-                    secondTable.Cell(i + 2, j + 1).VerticalAlignment = WdCellVerticalAlignment.wdCellAlignVerticalCenter;
-                    secondTable.Cell(i + 2, j + 1).Range.Font.SizeBi = 9;
-                    secondTable.Cell(i + 2, j + 1).Range.Font.BoldBi = 8;
-                    secondTable.Cell(i + 2, j + 1).Range.Font.NameBi = "Cairo";
-                    secondTable.Cell(i + 2, j + 1).Range.ParagraphFormat.SpaceAfter = 1.5f;
-
-                }
+                CreateSignatureTableDynamic(wordDoc, wordApp, secondTableData);
             }
 
-            // Print the document
-            wordApp.ActivePrinter = new PrinterSettings().PrinterName;
-            wordDoc.PrintOut();
+            // Print the document - simplified approach
+            try
+            {
+                //wordDoc.PrintOut(false, false, 0, Type.Missing, Type.Missing, Type.Missing, Type.Missing, 1);
+                // Correct call: don't pass PrintToFile=1
+                //wordDoc.PrintOut(
+                //    Background: false,
+                //    Append: false,
+                //    Range: 0, // wdPrintAllDocument
+                //    Item: Type.Missing,
+                //    Copies: 1,
+                //    Pages: Type.Missing,
+                //    PageType: Type.Missing,
+                //    PrintToFile: false
+                //);
 
-            // Clean up
-            wordDoc.Close(false);
-            wordApp.Quit();
+                
+                wordDoc.PrintOut();
+
+
+            }
+            catch (Exception printEx)
+            {
+                // Fallback: Save to desktop if printing fails
+                string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                string fileName = $"Criminal_Report_{criminalName?.Replace(" ", "_") ?? "Unknown"}_{DateTime.Now:yyyyMMdd_HHmmss}.docx";
+                string fullPath = Path.Combine(desktopPath, fileName);
+
+                wordDoc.SaveAs2(fullPath);
+                MessageBox.Show($"فشلت الطباعة. تم حفظ المستند في: {fullPath}", "حفظ المستند", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
 
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Error: " + ex.Message);
+            MessageBox.Show($"Error generating document: {ex.Message}", "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private static void AddHeaderParagraphDynamic(dynamic wordDoc, string text, int fontSize, float spaceBefore, float spaceAfter)
+    {
+        dynamic headerParagraph = wordDoc.Content.Paragraphs.Add();
+        headerParagraph.Range.Text = text;
+        headerParagraph.Range.Font.NameBi = "Cairo";
+        headerParagraph.Range.Font.SizeBi = fontSize;
+        headerParagraph.Range.Font.BoldBi = 1;
+        headerParagraph.Alignment = 2; // wdAlignParagraphRight = 2
+        headerParagraph.SpaceBefore = spaceBefore;
+        headerParagraph.SpaceAfter = spaceAfter;
+        headerParagraph.Range.InsertParagraphAfter();
+    }
+
+    private static void AddInfoParagraphDynamic(dynamic wordDoc, string text, float spaceAfter)
+    {
+        dynamic infoParagraph = wordDoc.Content.Paragraphs.Add();
+        infoParagraph.Range.Text = text;
+        infoParagraph.Range.Font.NameBi = "Cairo";
+        infoParagraph.Range.Font.SizeBi = 12;
+        infoParagraph.Range.Font.BoldBi = 4;
+        infoParagraph.Alignment = 2; // wdAlignParagraphRight = 2
+        infoParagraph.SpaceAfter = spaceAfter;
+        infoParagraph.Range.InsertParagraphAfter();
+    }
+
+    private static void CreateMainDataTableDynamic(dynamic wordDoc, dynamic wordApp, List<List<string>> tableData, int index)
+    {
+        // إنشاء الجدول الأساسي (6 أعمدة)
+        dynamic firstTable = wordDoc.Tables.Add(wordDoc.Paragraphs.Add().Range, tableData.Count + 1, 6);
+        firstTable.Range.Font.NameBi = "Cairo";
+        firstTable.Range.Font.SizeBi = 12;
+        firstTable.Columns[1].Width = 50;
+        firstTable.Columns[4].Width += 30;
+        firstTable.Columns[5].Width += 30;
+        firstTable.TableDirection = WdTableDirection.wdTableDirectionRtl;
+        firstTable.Rows.Alignment = WdRowAlignment.wdAlignRowCenter;
+        firstTable.Borders.InsideLineStyle = WdLineStyle.wdLineStyleSingle;
+        firstTable.Borders.OutsideLineStyle = WdLineStyle.wdLineStyleSingle;
+        firstTable.Borders.InsideLineWidth = WdLineWidth.wdLineWidth150pt;
+        firstTable.Borders.OutsideLineWidth = WdLineWidth.wdLineWidth150pt;
+        firstTable.Range.ParagraphFormat.SpaceBefore = wordApp.CentimetersToPoints(0.0f);
+        firstTable.Range.ParagraphFormat.SpaceAfter = wordApp.CentimetersToPoints(0.0f);
+
+        // عناوين الأعمدة
+        string[] firstTableHeaders = { "م", "الحصر/السنة", "القضية/السنة", "الرقم الكلي/السنة", "الحكم", "التهمة" };
+        for (int col = 0; col < firstTableHeaders.Length; col++)
+        {
+            firstTable.Cell(1, col + 1).Range.Text = firstTableHeaders[col];
+            firstTable.Cell(1, col + 1).Shading.BackgroundPatternColor = WdColor.wdColorGray10;
+            firstTable.Cell(1, col + 1).Range.Font.BoldBi = 4;
+            firstTable.Cell(1, col + 1).Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphCenter;
+            firstTable.Cell(1, col + 1).VerticalAlignment = WdCellVerticalAlignment.wdCellAlignVerticalCenter;
+            firstTable.Cell(1, col + 1).Range.Font.SizeBi = 12;
+            firstTable.Cell(1, col + 1).Range.ParagraphFormat.SpaceBefore = 1.5f;
+            firstTable.Cell(1, col + 1).Range.ParagraphFormat.SpaceAfter = 1.5f;
+            firstTable.Cell(1, col + 1).Range.Font.NameBi = "Cairo";
+        }
+
+        // إضافة الصفوف (البيانات)
+        for (int i = 0; i < tableData.Count; i++)
+        {
+            // العمود الأول: رقم تسلسلي
+            firstTable.Cell(i + 2, 1).Range.Text = (index + i).ToString();
+            firstTable.Cell(i + 2, 1).Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphCenter;
+            firstTable.Cell(i + 2, 1).VerticalAlignment = WdCellVerticalAlignment.wdCellAlignVerticalCenter;
+            firstTable.Cell(i + 2, 1).Range.Font.SizeBi = 9;
+            firstTable.Cell(i + 2, 1).Range.Font.BoldBi = 4;
+            firstTable.Cell(i + 2, 1).Range.Font.NameBi = "Cairo";
+
+            // استدعاء القيم بالترتيب الجديد
+            string hasr = tableData[i].ElementAtOrDefault(0) ?? "";
+            string qadia = tableData[i].ElementAtOrDefault(1) ?? "";
+            string totalCombined = tableData[i].ElementAtOrDefault(2) ?? "";
+            string hokm = tableData[i].ElementAtOrDefault(3) ?? "";
+            string tohma = tableData[i].ElementAtOrDefault(4) ?? "";
+
+            // تعبئة الخلايا
+            firstTable.Cell(i + 2, 2).Range.Text = hasr;             // الحصر/السنة
+            firstTable.Cell(i + 2, 3).Range.Text = qadia;            // القضية/السنة
+            firstTable.Cell(i + 2, 4).Range.Text = totalCombined;    // الرقم الكلي/السنة (جاهز من المصدر)
+            firstTable.Cell(i + 2, 5).Range.Text = hokm;             // الحكم
+            firstTable.Cell(i + 2, 6).Range.Text = tohma;            // التهمة
+
+            // تنسيق الأعمدة من 2 إلى 6
+            for (int c = 2; c <= 6; c++)
+            {
+                var cell = firstTable.Cell(i + 2, c);
+                cell.Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphCenter;
+                cell.VerticalAlignment = WdCellVerticalAlignment.wdCellAlignVerticalCenter;
+                cell.Range.Font.SizeBi = 9;
+                cell.Range.Font.BoldBi = 4;
+                cell.Range.Font.NameBi = "Cairo";
+                cell.Range.ParagraphFormat.SpaceBefore = 1.5f;
+                cell.Range.ParagraphFormat.SpaceAfter = 1.5f;
+            }
+        }
+    }
+
+
+    private static void CreateSignatureTableDynamic(dynamic wordDoc, dynamic wordApp, List<List<string>> secondTableData)
+    {
+        // Add spacing paragraph
+        dynamic par = wordDoc.Paragraphs.Add();
+        par.Range.Text = "";
+        par.Range.Font.NameBi = "Cairo";
+        par.Range.Font.SizeBi = 1;
+        par.Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphRight;  // Align center
+        par.Range.BoldBi = 8;
+        par.Range.ParagraphFormat.SpaceBefore = 0.0f;
+        par.Range.ParagraphFormat.SpaceAfter = 0.0f;
+        par.Range.InsertParagraphAfter();
+
+        // Create signature table
+        dynamic secondTable = wordDoc.Tables.Add(par.Range, secondTableData.Count, 4);
+        secondTable.Range.Font.NameBi = "Cairo";
+        secondTable.Range.Font.SizeBi = 12;
+        secondTable.Borders.InsideLineStyle = WdLineStyle.wdLineStyleNone;
+        secondTable.Borders.OutsideLineStyle = WdLineStyle.wdLineStyleNone;
+        secondTable.TableDirection = WdTableDirection.wdTableDirectionRtl;
+        secondTable.Range.ParagraphFormat.SpaceBefore = wordApp.CentimetersToPoints(0.0f);
+
+        // Fill signature table data
+        for (int i = 0; i < secondTableData.Count; i++)
+        {
+            for (int j = 0; j < Math.Min(secondTableData[i].Count, 4); j++)
+            {
+                secondTable.Cell(i + 1, j + 1).Range.Text = secondTableData[i][j] ?? "";
+                secondTable.Cell(i + 1, j + 1).Range.ParagraphFormat.Alignment = WdParagraphAlignment.wdAlignParagraphCenter;
+                secondTable.Cell(i + 1, j + 1).VerticalAlignment = WdCellVerticalAlignment.wdCellAlignVerticalCenter;
+                secondTable.Cell(i + 1, j + 1).Range.Font.NameBi = "Cairo";
+
+                // Different formatting for different rows
+                if (i == 0) // Title row
+                {
+                    secondTable.Cell(i + 1, j + 1).Range.Font.SizeBi = 12;
+                    secondTable.Cell(i + 1, j + 1).Range.Font.BoldBi = true;
+                }
+                else if (i == 1) // Rank row
+                {
+                    secondTable.Cell(i + 1, j + 1).Range.Font.SizeBi = 12;
+                    secondTable.Cell(i + 1, j + 1).Range.Font.BoldBi = false;
+                }
+                else // Name row
+                {
+                    secondTable.Cell(i + 1, j + 1).Range.Font.SizeBi = 12;
+                    secondTable.Cell(i + 1, j + 1).Range.Font.BoldBi = true;
+                }
+            }
         }
     }
 
@@ -486,7 +553,7 @@ public class PdfPrint
         // Create a temporary file for printing
         using (SaveFileDialog saveFileDialog = new SaveFileDialog())
         {
-            
+
             saveFileDialog.Filter = "Pdf Files|*.pdf"; // Allow saving as any file type
             saveFileDialog.Title = "Save the file";
 
@@ -501,7 +568,7 @@ public class PdfPrint
                                 MessageBoxIcon.Information);
 
             }
-            
+
         }
     }
 }

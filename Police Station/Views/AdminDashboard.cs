@@ -2,16 +2,9 @@
 using Police_Station.Models;
 using Police_Station.Services;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
-using System.Drawing;
 using System.Linq;
-using System.Net.Http;
-using System.Runtime.Remoting.Contexts;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Police_Station.Views
@@ -72,8 +65,8 @@ namespace Police_Station.Views
                     using (var context = new AppDbContext())
                     {
                         var user = context.Users.FirstOrDefault(c => c.Name == usersList.Text);
-                        userName.Text = user.Name;
-                        NameTxt.Text = user.UserName ?? "";
+                        userName.Text = user.UserName;
+                        NameTxt.Text = user.Name ?? "";
                         userPassword.Text = user.Password;
                         CanAdd.Checked = user.CanAdd;
                         CanEdit.Checked = user.CanEdit;
@@ -290,6 +283,16 @@ namespace Police_Station.Views
         }
 
         private void NameTxt_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void AgentLists_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void guna2Panel1_Paint(object sender, PaintEventArgs e)
         {
 
         }

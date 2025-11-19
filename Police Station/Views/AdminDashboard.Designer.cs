@@ -101,6 +101,7 @@ namespace Police_Station.Views
             this.guna2Panel1.Name = "guna2Panel1";
             this.guna2Panel1.Size = new System.Drawing.Size(1568, 91);
             this.guna2Panel1.TabIndex = 1;
+            this.guna2Panel1.Paint += new System.Windows.Forms.PaintEventHandler(this.guna2Panel1_Paint);
             // 
             // ArchiveBtn
             // 
@@ -643,6 +644,7 @@ namespace Police_Station.Views
             this.AgentLists.Size = new System.Drawing.Size(179, 36);
             this.AgentLists.TabIndex = 0;
             this.AgentLists.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
+            this.AgentLists.SelectedIndexChanged += new System.EventHandler(this.AgentLists_SelectedIndexChanged);
             // 
             // SearchBtn
             // 

@@ -17,6 +17,22 @@
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
     <TargetFrameworkProfile />
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>2</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <PublishWizardCompleted>true</PublishWizardCompleted>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -39,6 +55,18 @@
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationIcon>Egyptian_Police_Emblem.svg.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ManifestCertificateThumbprint>96A70A2AC147E68FF7900531F4D03F165D3ABDC4</ManifestCertificateThumbprint>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ManifestKeyFile>Police Station_TemporaryKey.pfx</ManifestKeyFile>
+  </PropertyGroup>
+  <PropertyGroup>
+    <GenerateManifests>true</GenerateManifests>
+  </PropertyGroup>
+  <PropertyGroup>
+    <SignManifests>true</SignManifests>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
@@ -180,6 +208,9 @@
     <Reference Include="System.IdentityModel.Tokens.Jwt, Version=5.5.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\System.IdentityModel.Tokens.Jwt.5.5.0\lib\net461\System.IdentityModel.Tokens.Jwt.dll</HintPath>
     </Reference>
+    <Reference Include="System.Linq.Dynamic.Core, Version=1.6.7.0, Culture=neutral, PublicKeyToken=0f07ec44de6ac832, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Linq.Dynamic.Core.1.6.7\lib\net46\System.Linq.Dynamic.Core.dll</HintPath>
+    </Reference>
     <Reference Include="System.Management" />
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
@@ -215,6 +246,7 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="Helper.cs" />
     <Compile Include="Migrations\20241128225809_Initil.cs" />
     <Compile Include="Migrations\20241128225809_Initil.Designer.cs">
       <DependentUpon>20241128225809_Initil.cs</DependentUpon>
@@ -243,9 +275,17 @@
     <Compile Include="Migrations\20241215184406_addArchive.Designer.cs">
       <DependentUpon>20241215184406_addArchive.cs</DependentUpon>
     </Compile>
-    <Compile Include="Migrations\20250530210536_Validation.cs" />
-    <Compile Include="Migrations\20250530210536_Validation.Designer.cs">
-      <DependentUpon>20250530210536_Validation.cs</DependentUpon>
+    <Compile Include="Migrations\20250608061909_Add Years.cs" />
+    <Compile Include="Migrations\20250608061909_Add Years.Designer.cs">
+      <DependentUpon>20250608061909_Add Years.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\20250821111106_addNormalizedColumns.cs" />
+    <Compile Include="Migrations\20250821111106_addNormalizedColumns.Designer.cs">
+      <DependentUpon>20250821111106_addNormalizedColumns.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Migrations\20251019114407_fiexed.cs" />
+    <Compile Include="Migrations\20251019114407_fiexed.Designer.cs">
+      <DependentUpon>20251019114407_fiexed.cs</DependentUpon>
     </Compile>
     <Compile Include="Migrations\AppDbContextModelSnapshot.cs" />
     <Compile Include="Migrations\LocalDatabaseMigrations\20241229155614_Initial.cs" />
@@ -264,6 +304,12 @@
     <Compile Include="Services\HandleLogs.cs" />
     <Compile Include="Services\PdfPrint.cs" />
     <Compile Include="Services\SyncDatabases.cs" />
+    <Compile Include="Views\Detection.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Views\Detection.Designer.cs">
+      <DependentUpon>Detection.cs</DependentUpon>
+    </Compile>
     <Compile Include="Views\AddCrime.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -312,8 +358,15 @@
     <Compile Include="Views\ShowData.Designer.cs">
       <DependentUpon>ShowData.cs</DependentUpon>
     </Compile>
+    <Compile Include="Views\UsersControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Views\UsersControl.Designer.cs">
+      <DependentUpon>UsersControl.cs</DependentUpon>
+    </Compile>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -325,6 +378,9 @@
       <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
+    <EmbeddedResource Include="Views\Detection.resx">
+      <DependentUpon>Detection.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Views\AddCrime.resx">
       <DependentUpon>AddCrime.cs</DependentUpon>
     </EmbeddedResource>
@@ -333,12 +389,14 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Views\Archive.resx">
       <DependentUpon>Archive.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="Views\DeveloperDashboard.resx">
       <DependentUpon>DeveloperDashboard.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Views\EditCrime.resx">
       <DependentUpon>EditCrime.cs</DependentUpon>
+      <SubType>Designer</SubType>
     </EmbeddedResource>
     <EmbeddedResource Include="Views\Home.resx">
       <DependentUpon>Home.cs</DependentUpon>
@@ -348,8 +406,13 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Views\ShowData.resx">
       <DependentUpon>ShowData.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Views\UsersControl.resx">
+      <DependentUpon>UsersControl.cs</DependentUpon>
     </EmbeddedResource>
     <None Include="packages.config" />
+    <None Include="Police Station_TemporaryKey.pfx" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -384,7 +447,18 @@
   <ItemGroup>
     <None Include="Resources\logout.png" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <BootstrapperPackage Include=".NETFramework,Version=v4.7.2">
+      <Visible>False</Visible>
+      <ProductName>Microsoft .NET Framework 4.7.2 %28x86 and x64%29</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>

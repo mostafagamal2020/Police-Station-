@@ -30,7 +30,6 @@ namespace Police_Station.Migrations
                         .HasColumnType("varbinary(max)");
 
                     b.Property<string>("FileName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("CasesFilesId");
@@ -45,47 +44,70 @@ namespace Police_Station.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
-                    b.Property<string>("Address")
-                        .IsRequired()
+                    b.Property<string>("Actions")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("AppellantNum")
-                        .IsRequired()
+                    b.Property<string>("Address")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CaseDescision")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CaseNum")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CaseYear")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Charge")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DateDescision")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("FileId")
                         .HasColumnType("int");
 
                     b.Property<string>("InventoryNum")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InventoryYear")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<string>("MotherName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NormalizedAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NormalizedName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PaymentDate")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SSN")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(14)")
-                        .HasMaxLength(14);
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SessionDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TotalNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TotalNumberYear")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Type")
-                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("X13")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -136,15 +158,12 @@ namespace Police_Station.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Password")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");

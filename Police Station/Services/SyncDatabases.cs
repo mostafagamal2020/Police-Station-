@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Police_Station;
 using Police_Station.Data;
 using Police_Station.Models;
 
@@ -98,18 +99,16 @@ public class SyncDatabases
             var DeletedCases = serverContext.Cases.Skip(i).Take(100).ToList();
             foreach (var localCase in localCases)
             {
-                // Check if the case exists on the server
                 var serverCase = serverContext.Cases.FirstOrDefault(c => c.Id == localCase.Id);
 
                 if (serverCase == null)
                 {
                     var oldFile = localContext.CasesFiles.FirstOrDefault(c => c.CasesFilesId == localCase.FileId);
-                    // Add new case to the server
                     var addedCase = new Cases
                     {
                         Id = localCase.Id,
                         Name = localCase.Name,
-                        AppellantNum = localCase.AppellantNum,
+                        MotherName = localCase.MotherName,
                         InventoryNum = localCase.InventoryNum,
                         CaseDescision = localCase.CaseDescision,
                         Type = localCase.Type,
@@ -118,8 +117,11 @@ public class SyncDatabases
                         CaseNum = localCase.CaseNum,
                         Charge = localCase.Charge,
                         SSN = localCase.SSN,
-                        File = new CasesFiles()
+                        File = new CasesFiles(),
                     };
+                        //NormalizedName = !string.IsNullOrWhiteSpace(localCase.Name)
+                        //    ? Helper.NormalizeArabic(localCase.Name)
+                        //    : ""
 
                     serverContext.Cases.Add(addedCase);
                 }
@@ -128,7 +130,7 @@ public class SyncDatabases
                     // Update existing case
                     serverCase.Id = localCase.Id;
                     serverCase.Name = localCase.Name;
-                    serverCase.AppellantNum = localCase.AppellantNum;
+                    serverCase.MotherName = localCase.MotherName;
                     serverCase.InventoryNum = localCase.InventoryNum;
                     serverCase.CaseDescision = localCase.CaseDescision;
                     serverCase.Type = localCase.Type;
@@ -137,10 +139,14 @@ public class SyncDatabases
                     serverCase.CaseNum = localCase.CaseNum;
                     serverCase.Charge = localCase.Charge;
                     serverCase.SSN = localCase.SSN;
-                    // serverCase.File = localCase.File;
 
+                    // handle NormalizedName on update
                 }
+                    //serverCase.NormalizedName = !string.IsNullOrWhiteSpace(localCase.Name)
+                    //    ? Helper.NormalizeArabic(localCase.Name)
+                    //    : "";
             }
+
             foreach (var DeletedCase in DeletedCases)
             {
                 var localCase = localContext.Cases.FirstOrDefault(c => c.Id == DeletedCase.Id);
